@@ -1,0 +1,11 @@
+.git
+vendor/
+.phpunit.cache
+Dockerfile
+.dockerignore
+.gitignore
+readme.md
+node_modules/
+.husky/
+package.json
+package-lock.json

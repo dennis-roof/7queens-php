@@ -1,0 +1,6 @@
+echo "Running composer check (phpstan + phpunit) in Docker..."
+docker build --quiet --target dev -t queens-php-dev . > /dev/null || {
+  echo "composer check failed: commit aborted."
+  echo "Run 'docker build --progress=plain --target dev .' to see the errors."
+  exit 1
+}

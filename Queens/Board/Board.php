@@ -1,7 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * PHP version 8.2+
+ * PHP version 8.6+
  *
  * @package Queens\Board\Board
  * @author  Dennis Roof <dennis.roof.it@gmail.com>
@@ -12,38 +14,42 @@ namespace Queens\Board;
 /**
  * Board with information about size, queen pieces and valid moves for the next queen
  */
-class Board
+final class Board
 {
     /**
      * X and Y position of the latest queen piece added to the board.
      */
-    protected int $posX = -1;
-    protected int $posY = -1;
+    public private(set) int $posX = -1;
+    public private(set) int $posY = -1;
 
     /**
      * Board size
      */
-    protected int $size = 0;
+    public private(set) int $size = 0;
 
     /**
      * Board with the queen pieces.
+     * 
+     * @var array<array<int>> $board
      */
-    protected array $board = [];
+    public private(set) array $board = [];
 
     /**
      * Board with all remaining valid moves for the next queen piece.
+     * 
+     * @var array<array<int>> $validMoves
      */
-    protected array $validMoves = [];
+    public private(set) array $validMoves = [];
 
     /**
      * Create a new board with a given board size.
      *
      * @param int $size Size of the board.
      */
-    public function __construct(int $size = 0)
+    public function __construct(int $size)
     {
         if ($size <= 0) {
-            return;
+            throw new \ValueError('board size must be a positive number');
         }
 
         $this->size = $size;
@@ -61,74 +67,14 @@ class Board
      * @param int $boardSize Size of the board to generated.
      * @param int $filler    Integer value to fill the entire board with.
      *
-     * @return array Generated 2D board with specific size and filler values.
+     * @return array<array<int>> Generated 2D board with specific size and filler values.
      */
-    protected function generateBoard(int $boardSize, int $filler): array
+    #[\NoDiscard]
+    private function generateBoard(int $boardSize, int $filler): array
     {
         return array_fill(0, $boardSize, array_fill(
             0, $boardSize, $filler)
         );
-    }
-
-    /**
-     * Check if this board is empty, board size 0 is empty.
-     *
-     * @return bool Is this board empty, true or false.
-     */
-    public function isEmpty(): bool
-    {
-        return $this->size === 0;
-    }
-
-    /**
-     * Get the latest queen piece X coordinate.
-     *
-     * @return int X coordinate of latest queen piece.
-     */
-    public function getPosX(): int
-    {
-        return $this->posX;
-    }
-
-
-    /**
-     * Get the latest queen piece Y coordinate.
-     *
-     * @return int Y coordinate of latest queen piece.
-     */
-    public function getPosY(): int
-    {
-        return $this->posY;
-    }
-
-    /**
-     * Get the board size.
-     *
-     * @return int Size of this board.
-     */
-    public function getSize(): int
-    {
-        return $this->size;
-    }
-
-    /**
-     * Get the 2D board with the queen pieces.
-     *
-     * @return array 2D board showing all the queen pieces.
-     */
-    public function getQueens(): array
-    {
-        return $this->board;
-    }
-
-    /**
-     * Get the 2D board with the valid moves for the next queen piece.
-     *
-     * @return array 2D board showing all remaining valid moves for the next queen.
-     */
-    public function getValidMoves(): array
-    {
-        return $this->validMoves;
     }
 
     /**
@@ -149,20 +95,21 @@ class Board
     /**
      * Find a valid move for the next queen piece.
      *
-     * @return object Standard object with 'x' and 'y' properties for the next move.
+     * @return ?Move
      */
-    public function findValidMove(): object
+    #[\NoDiscard]
+    public function findValidMove(): ?Move
     {
         for ($y = 0; $y < count($this->validMoves); $y++) {
             for ($x = 0; $x < count($this->validMoves[$y]); $x++) {
                 if ($this->validMoves[$y][$x] === 1) {
-                    return (object) ['x' => $x, 'y' => $y];
+                    return new Move(x: $x, y: $y);
                 }
             }
         }
         
-        // Return a negative (invalid) coordinate if no valid moves are found
-        return (object) ['x' => -1, 'y' => -1];
+        // Return a null if no valid moves are found
+        return null;
     }
 
     /**
@@ -175,22 +122,10 @@ class Board
      *
      * @return bool Do the first and second move intersect diagonally, true or false.
      */
-    protected function isDiagonal(int $x1, int $y1, int $x2, int $y2): bool
+    #[\NoDiscard]
+    private function isDiagonal(int $x1, int $y1, int $x2, int $y2): bool
     {
         return (abs($x1 - $x2) === abs($y1 - $y2));
-    }
-
-    /**
-     * Check if a specific move is a valid move on the board.
-     *
-     * @param int $x X-coordinate of the move to validate.
-     * @param int $y Y-coordinate of the move to validate.
-     *
-     * @return bool Is this move valid, true or false.
-     */
-    public function isValidMove(int $x, int $y): bool
-    {
-        return ($x !== -1 && $y !== -1);
     }
 
     /**
@@ -203,6 +138,14 @@ class Board
      */
     public function addQueen(int $posX, int $posY): Board
     {
+        if ($posX < 0 || $posY < 0) {
+            throw new \ValueError('position must be a positive number');
+        }
+
+        if ($posX > $this->size-1 || $posY > $this->size-1) {
+            throw new \ValueError('position cannot be larger than the board size');
+        }
+        
         // Update the queen piece coordinates
         $this->posX = $posX;
         $this->posY = $posY;

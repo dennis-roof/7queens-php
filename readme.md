@@ -14,9 +14,9 @@ For PHP CLI, use the following command: `php index.php`
 
 For running the solution in the browser, use the following command: `php -S localhost:8000 index.php`
 
-PHP version requirement: 8.2+
+PHP version requirement: 8.6+
 
-Tested with PHP version 8.2.15
+Tested with PHP version 8.6
 
 # Running in Docker
 

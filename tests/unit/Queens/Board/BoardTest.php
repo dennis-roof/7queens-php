@@ -1,94 +1,105 @@
 <?php
 
-class BoardTest extends \PHPUnit\Framework\TestCase
+declare(strict_types=1);
+
+namespace Queens\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Queens\Board\Board;
+use Queens\Board\Move;
+
+final class BoardTest extends TestCase
 {
-    public function testGetPosX()
+    #[Test]
+    public function getPosX(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals($board->getPosX(), -1);
+        $this->assertEquals(-1, $board->posX);
     }
 
-    public function testGetPosY()
+    #[Test]
+    public function getPosY(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals($board->getPosY(), -1);
+        $this->assertEquals(-1, $board->posY);
     }
 
-    public function testGetSize()
+    #[Test]
+    public function getSize(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals($board->getSize(), 7);
+        $this->assertEquals(7, $board->size);
     }
 
-    public function testGetQueens()
+    #[Test]
+    public function getBoard(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals(count($board->getQueens()), 7);
-        $this->assertEquals(count($board->getQueens()[0]), 7);
+        $this->assertEquals(7, count($board->board));
+        $this->assertEquals(7, count($board->board[0]));
     }
 
-    public function testGetValidMoves()
+    #[Test]
+    public function getValidMoves(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals(count($board->getValidMoves()), 7);
-        $this->assertEquals(count($board->getValidMoves()[0]), 7);
+        $this->assertEquals(7, count($board->validMoves));
+        $this->assertEquals(7, count($board->validMoves[0]));
     }
 
-    public function testInvalidateMove()
+    #[Test]
+    public function invalidateMove(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
         $x = 4;
         $y = 2;
         
         $board->invalidateMove(x: $x, y: $y);
 
-        $this->assertEquals($board->getValidMoves()[$y][$x], 0);
+        $this->assertEquals(0, $board->validMoves[$y][$x]);
     }
 
-    public function testFindValidMove()
+    #[Test]
+    public function findValidMove(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
 
-        $this->assertEquals($board->findValidMove(), (object) ['x' => 0, 'y' => 0]);
+        $this->assertEquals(new Move(x: 0, y: 0), $board->findValidMove());
     }
 
-    public function getMethod($name) {
-        $class = new ReflectionClass("\Queens\Board\Board");
+    public function getMethod(string $name): \ReflectionMethod
+    {
+        $class = new \ReflectionClass(Board::class);
         $method = $class->getMethod($name);
-        $method->setAccessible(true);
         return $method;
     }
 
-    public function testIsDiagonal()
+    #[Test]
+    public function isDiagonal(): void
     {
         $isDiagonal = self::getMethod('isDiagonal');
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
         $this->assertTrue($isDiagonal->invokeArgs($board, [4, 4, 2, 2]));
         $this->assertFalse($isDiagonal->invokeArgs($board, [4, 4, 2, 1]));
     }
 
-    public function testIsValidMove()
+    #[Test]
+    public function addQueen(): void
     {
-        $board = new \Queens\Board\Board(size: 7);
-
-        $this->assertTrue($board->isValidMove(x: 0, y: 0));
-    }
-
-    public function testAddQueen()
-    {
-        $board = new \Queens\Board\Board(size: 7);
+        $board = new Board(size: 7);
         $x = 4;
         $y = 2;
 
-        $this->assertFalse( $board->getQueens()[$y][$x] === 1 );
+        $this->assertSame(0, $board->board[$y][$x]);
 
         $board->addQueen($x, $y);
         
-        $this->assertTrue( $board->getQueens()[$y][$x] === 1 );
+        $this->assertSame(1, $board->board[$y][$x]);
     }
 }

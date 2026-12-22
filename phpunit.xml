@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" bootstrap="vendor/autoload.php" colors="true" stopOnFailure="false" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.1/phpunit.xsd" cacheDirectory=".phpunit.cache">
+<phpunit
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  bootstrap="vendor/autoload.php"
+  colors="true"
+  failOnRisky="true"
+  failOnWarning="true"
+  failOnDeprecation="true"
+  failOnPhpunitDeprecation="true"
+  beStrictAboutOutputDuringTests="true"
+  displayDetailsOnTestsThatTriggerWarnings="true"
+  displayDetailsOnTestsThatTriggerDeprecations="true"
+  xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+  cacheDirectory=".phpunit.cache">
   <testsuites>
     <testsuite name="Test suite">
-      <directory>tests</directory>
+      <directory>tests/unit</directory>
     </testsuite>
   </testsuites>
+  <source>
+    <include>
+      <directory>Queens</directory>
+    </include>
+  </source>
 </phpunit>

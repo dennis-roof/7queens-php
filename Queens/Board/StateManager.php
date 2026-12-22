@@ -1,7 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 /**
- * PHP version 8.2+
+ * PHP version 8.6+
  *
  * @package Queens\Board\StateManager
  * @author  Dennis Roof <dennis.roof.it@gmail.com>
@@ -12,12 +14,14 @@ namespace Queens\Board;
 /**
  * Board state manager for adding and reverting queen moves.
  */
-class StateManager
+final class StateManager
 {
     /**
      * Array with all boards, each board represent a queen move.
+     * 
+     * @var list<Board> $boards
      */
-    protected $boards = [];
+    private array $boards = [];
 
     /**
      * Add a board with the next queen piece.
@@ -28,7 +32,7 @@ class StateManager
      */
     public function addBoard(Board $board): StateManager
     {
-        array_push($this->boards, $board);
+        $this->boards[] = $board;
         
         return $this;
     }
@@ -48,25 +52,27 @@ class StateManager
     /**
      * Get the current board
      *
-     * @return Board The current (latest) board with all the queen moves done so far.
+     * @return ?Board The current (latest) board with all the queen moves done so far.
      */
-    public function getBoard(): Board
+    #[\NoDiscard]
+    public function getBoard(): ?Board
     {
-        if (count($this->boards) > 0) {
-            return end($this->boards);
-        }
-        
-        return BoardFactory::createBoard();
+        return array_last($this->boards);
     }
 
     /**
      * Clone the current board for the next queen move.
      *
-     * @return Board Clone of the current board, to modify for the next queen move.
+     * @return ?Board Clone of the current board, to modify for the next queen move.
      */
-    public function cloneBoard(): Board
+    #[\NoDiscard]
+    public function cloneBoard(): ?Board
     {
-        return clone end($this->boards);
+        if (empty($this->boards)) {
+            return null;
+        }
+
+        return clone array_last($this->boards);
     }
 
     /**
@@ -74,6 +80,7 @@ class StateManager
      *
      * @return int Number of board states = total number of queen moves on the board.
      */
+    #[\NoDiscard]
     public function countStates(): int
     {
         return count($this->boards);
